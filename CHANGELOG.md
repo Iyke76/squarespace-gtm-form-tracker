@@ -23,6 +23,9 @@ Privacy and data-minimisation update (the v3.4.0 changes, shipped here for the f
 - \* API key, secret, access or auth token, CSRF and nonce fields are always stripped
 - \* Hidden inputs are never used as name or address values
 - \* With PII consent denied, the name and address keys are stripped too (3.3.0 stripped only email and phone)
+- \* `form_cta` is the form's button text. 3.3.0 read the label at save time, which Squarespace has changed to "Submitting" (found in a live test on a real Squarespace form)
+- \* A dropdown left on its placeholder ("Select an option") no longer counts as a filled field or a raw field value
+- \* `ec_failed_fields` lists the failed fields by title, once each. 3.3.0 listed element IDs, twice per field, plus the form-level error
 - Not affected: K3 (Squarespace does not reset the form before its success signal, and unchecked choices were already skipped)
 
 ## Name field fix (2026-11-06)
