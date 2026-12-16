@@ -1,0 +1,13 @@
+{
+  "name": "squarespace-gtm-form-tracker",
+  "version": "3.5.0",
+  "private": true,
+  "description": "Tests for the Squarespace GTM form listener and its GTM template",
+  "license": "MIT",
+  "scripts": {
+    "test": "node test/listener.test.js && node test/template.test.js"
+  },
+  "devDependencies": {
+    "jsdom": "24.1.3"
+  }
+}

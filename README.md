@@ -272,6 +272,18 @@ Current version: `3.5.0`. See `CHANGELOG.md`.
 
 MIT. See `LICENSE`.
 
+## GTM template (beta)
+
+`template/template.tpl` is a GTM Custom Template version of this listener. Settings are form fields (contact data mode, abandonment, strict success, raw-field allowlist), and the listener itself loads from a tagged release on jsDelivr, so the container holds no inline code. Its permissions are limited to setting `window.EC_FORM_CONFIG`, loading `https://cdn.jsdelivr.net/gh/Iyke76/squarespace-gtm-form-tracker@*`, and console logs in debug mode.
+
+Install: GTM, Templates, Tag Templates, New, menu, Import, choose `template.tpl`, Save. Then add a tag from it and fire it on **Initialization - All Pages**.
+
+New installs from the template count a lead only on a confirmed save (`strictSuccess` on). The Custom HTML file keeps the 3.5.0 default.
+
+## Tests
+
+`npm install` then `npm test` runs the listener tests (jsdom, with a stand-in for Squarespace's form requests, compared against the v3.3.0 baseline in `test/fixtures/`) and the template tests (the template's own scenarios plus the template code loading the real listener). GitHub Actions runs them on every push.
+
 ## Author
 
 Iyke Abel  
