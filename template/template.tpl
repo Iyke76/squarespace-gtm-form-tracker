@@ -22,7 +22,7 @@ ___INFO___
     "id": "brand_dummy",
     "displayName": "Iyrex Media"
   },
-  "description": "Tracks the Squarespace native Form Block: a success event only when Squarespace has saved the entry, failed submits and abandoned forms. Optional Enhanced Conversions data. Fire on Initialization - All Pages.",
+  "description": "Tracks the Squarespace native Form Block: success only when Squarespace saves the entry, plus failed and abandoned forms, with optional Enhanced Conversions data.",
   "containerContexts": [
     "WEB"
   ]
@@ -225,8 +225,8 @@ ___TEMPLATE_PARAMETERS___
         "name": "scriptUrl",
         "displayName": "Listener file",
         "simpleValueType": true,
-        "defaultValue": "https://cdn.jsdelivr.net/gh/Iyke76/squarespace-gtm-form-tracker@648534e4c2fe7aa2794923644ea355c3712eec88/squarespace-form-tracker.js",
-        "help": "The listener file, pinned to the v3.5.0 release commit on jsDelivr. To load another release, change only the commit or tag after @. To self-host, edit the template's Injects Scripts permission to allow your URL.",
+        "defaultValue": "https://cdn.jsdelivr.net/gh/Iyke76/squarespace-gtm-form-tracker@6ecc02f058bbe49d614685f0f97208929199075a/squarespace-form-tracker.js",
+        "help": "The listener file, pinned to the v3.5.1 release commit on jsDelivr. To load another release, change only the commit or tag after @. To self-host, edit the template's Injects Scripts permission to allow your URL.",
         "valueValidators": [
           {
             "type": "REGEX",
@@ -281,7 +281,7 @@ if (data.rawFields === 'all') {
   config.rawFields = false;
 }
 
-const url = data.scriptUrl || 'https://cdn.jsdelivr.net/gh/Iyke76/squarespace-gtm-form-tracker@648534e4c2fe7aa2794923644ea355c3712eec88/squarespace-form-tracker.js';
+const url = data.scriptUrl || 'https://cdn.jsdelivr.net/gh/Iyke76/squarespace-gtm-form-tracker@6ecc02f058bbe49d614685f0f97208929199075a/squarespace-form-tracker.js';
 
 if (setInWindow('EC_FORM_CONFIG', config, true)) {
   if (config.debug) logToConsole('[EC] Squarespace listener template: loading', url, config);
@@ -416,7 +416,7 @@ scenarios:
       return true;
     });
     mock('injectScript', function (url, onSuccess) {
-      assertThat(url).isEqualTo('https://cdn.jsdelivr.net/gh/Iyke76/squarespace-gtm-form-tracker@648534e4c2fe7aa2794923644ea355c3712eec88/squarespace-form-tracker.js');
+      assertThat(url).isEqualTo('https://cdn.jsdelivr.net/gh/Iyke76/squarespace-gtm-form-tracker@6ecc02f058bbe49d614685f0f97208929199075a/squarespace-form-tracker.js');
       onSuccess();
     });
     runCode(mockData);
@@ -470,11 +470,11 @@ setup: |-
     countryCodeField: '',
     redactFields: '',
     debug: false,
-    scriptUrl: 'https://cdn.jsdelivr.net/gh/Iyke76/squarespace-gtm-form-tracker@648534e4c2fe7aa2794923644ea355c3712eec88/squarespace-form-tracker.js'
+    scriptUrl: 'https://cdn.jsdelivr.net/gh/Iyke76/squarespace-gtm-form-tracker@6ecc02f058bbe49d614685f0f97208929199075a/squarespace-form-tracker.js'
   };
 
 
 ___NOTES___
 
-Squarespace Form Listener template v1 (listener v3.5.0). Iyke Abel, Iyrex Media.
+Squarespace Form Listener template v1 (listener v3.5.1). Iyke Abel, Iyrex Media.
 Loads the MIT-licensed listener from a tagged GitHub release via jsDelivr.
