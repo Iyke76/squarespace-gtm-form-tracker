@@ -266,7 +266,7 @@ Returns version, consent state, forms attached, the last event, the active confi
 
 ## Version
 
-Current version: `3.5.0`. See `CHANGELOG.md`.
+Current version: `3.5.1`. See `CHANGELOG.md`.
 
 ## License
 

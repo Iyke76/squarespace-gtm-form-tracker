@@ -4,6 +4,7 @@
 // 2. Runs the template's sandboxed code in jsdom, with injectScript mapped to the
 //    local listener file, and checks the listener starts with the template's config.
 const fs = require('fs');
+const VERSION = (require('fs').readFileSync(require('path').join(__dirname, '..', 'squarespace-form-tracker.js'), 'utf8').match(/_ec_squarespace_tracker_version="([^"]+)"/) || [])[1];
 const path = require('path');
 const vm = require('vm');
 const { JSDOM } = require('jsdom');
@@ -114,7 +115,7 @@ check('validator rejects other hosts', !urlRe.test('https://evil.example.com/squ
   const st = w._ecFormTrackers && w._ecFormTrackers.squarespace && w._ecFormTrackers.squarespace.status();
   check('template loads the default pinned URL when the field is blank', injected === 'https://cdn.jsdelivr.net/gh/Iyke76/squarespace-gtm-form-tracker@648534e4c2fe7aa2794923644ea355c3712eec88/squarespace-form-tracker.js', injected);
   check('tag reports success after the listener loads', result === 'success', result);
-  check('listener started and attached the form', !!st && st.version === '3.5.0' && st.formsAttached === 1, st && { v: st.version, n: st.formsAttached });
+  check('listener started and attached the form', !!st && st.version === VERSION && st.formsAttached === 1, st && { v: st.version, n: st.formsAttached });
   check('listener uses the template config', !!st && st.config.piiMode === 'hashed' && st.config.strictSuccess === true && st.config.abandonOnHidden === false && eq(st.config.allowFields, ['Service']), st && st.config);
   const hb = w.dataLayer.find((e) => e.event === 'ec_tracker_initialized');
   check('heartbeat reports hashed mode and abandonment on', !!hb && hb.ec_pii_mode === 'hashed' && hb.ec_abandon === true, hb);

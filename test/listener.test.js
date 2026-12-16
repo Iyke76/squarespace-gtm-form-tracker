@@ -4,6 +4,7 @@
 // before the listener loads: it POSTs /api/form/FormSubmissionKey, then
 // /api/form/SaveFormSubmission, then renders the message, field errors or a redirect.
 const fs = require('fs');
+const VERSION = (require('fs').readFileSync(require('path').join(__dirname, '..', 'squarespace-form-tracker.js'), 'utf8').match(/_ec_squarespace_tracker_version="([^"]+)"/) || [])[1];
 const path = require('path');
 const crypto = require('crypto');
 const { JSDOM } = require('jsdom');
@@ -88,7 +89,8 @@ function installRuntime(w) {
     e.preventDefault();
     const form = e.target;
     const lbl = form.querySelector('.form-submit-button-label'); if (lbl) lbl.textContent = 'Submitting';
-    const ctx = JSON.parse(form.closest('.sqs-block-form').querySelector('script.sqs-form-block-context').textContent);
+    const ctxEl = form.closest('.sqs-block-form').querySelector('script.sqs-form-block-context') || w.document.querySelector('script.sqs-form-block-context');
+    const ctx = JSON.parse(ctxEl.textContent);
     const bad = w.__sqs.invalid || [];
     if (bad.length) {
       bad.forEach((el) => { el.setAttribute('aria-invalid', 'true'); const d = w.document.createElement('div'); d.className = 'field-error'; d.textContent = 'Required'; el.parentNode.appendChild(d); });
@@ -115,6 +117,14 @@ async function makeDom(ver, cfg, opts) {
   html += '</main></body></html>';
   const dom = new JSDOM(html, { url: opts.url || 'https://example.com/contact', runScripts: 'outside-only', pretendToBeVisual: true });
   const w = dom.window;
+  if (opts.lightbox) {
+    // Squarespace renders a lightbox form in its own container, without the context script
+    const f = w.document.querySelector('.sqs-block-form form');
+    const lb = w.document.createElement('div');
+    lb.className = 'sqs-block-form sqs-block-form-lightbox';
+    lb.appendChild(f);
+    w.document.body.appendChild(lb);
+  }
   Object.defineProperty(w, 'crypto', { value: crypto.webcrypto, configurable: true });
   w.TextEncoder = TextEncoder;
   if (opts.storage) {
@@ -338,12 +348,12 @@ const sorted = (o) => { const out = {}; Object.keys(o).sort().forEach((k) => out
     const d = await makeDom('350', C({ piiMode: 'hashed' }), {}); const w = d.window;
     await sleep(1200);
     const h = ev(w, 'ec_tracker_initialized')[0];
-    check('13 heartbeat: version, ec_pii_mode, ec_abandon', h && h.ec_tracker_version === '3.5.0' && h.ec_pii_mode === 'hashed' && h.ec_abandon === true, h);
+    check('13 heartbeat: version, ec_pii_mode, ec_abandon', h && h.ec_tracker_version === VERSION && h.ec_pii_mode === 'hashed' && h.ec_abandon === true, h);
     await fill(w, ['email']);
     const it = ev(w, 'ec_form_interaction')[0];
     check('13 interaction: event first and lean', it && Object.keys(it)[0] === 'event' && !('ec_attribution' in it) && !('form_url' in it), it);
     const st = status(w);
-    check('13 status: config lists the new keys', st.version === '3.5.0' && ['piiMode', 'payload', 'failedPayload', 'formNameField', 'trackAbandon', 'abandonOnHidden', 'hashWaitMs'].every((k) => k in st.config));
+    check('13 status: config lists the new keys', st.version === VERSION && ['piiMode', 'payload', 'failedPayload', 'formNameField', 'trackAbandon', 'abandonOnHidden', 'hashWaitMs'].every((k) => k in st.config));
   }
 
   console.log('== 20 K4 (thank-you page carries ec_resumed)');
@@ -369,6 +379,20 @@ const sorted = (o) => { const out = {}; Object.keys(o).sort().forEach((k) => out
   {
     const p = await k4('330', 'plain', true);
     check('20 K4 baseline: old build has no ec_resumed on the thank-you page', p && !('ec_resumed' in p), p);
+  }
+
+  console.log('== 3.5.1 lightbox form (form rendered without its context script)');
+  for (const ver of ['330', '350']) {
+    const d = await makeDom(ver, C(), { lightbox: true, inline: true }); const w = d.window;
+    await fill(w, ['first', 'last', 'email']); await sleep(60); await submitError(w, ['phone']);
+    const fl = F(w)[0];
+    await fill(w, ALL); await submitSuccess(w);
+    const p = S(w)[0];
+    if (ver === '330') check('lightbox baseline: old build loses the form ID', p && p.form_id !== 'F1', p && p.form_id);
+    else {
+      check('lightbox: success keeps the form ID and button text', p && p.form_id === 'F1' && p.form_cta === 'Send' && p.ec_email === 'janet.tester@example.com', p);
+      check('lightbox: failed fields are field titles', fl && JSON.stringify(fl.ec_failed_fields) === '["Phone"]', fl && fl.ec_failed_fields);
+    }
   }
 
   console.log('== 14-24 abandonment (shared tests)');

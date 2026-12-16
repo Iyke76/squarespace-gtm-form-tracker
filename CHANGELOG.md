@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.5.1 (2026-12-16)
+
+- \* Forms shown in a lightbox (a Form Block opened from a button) keep their form ID, field titles and button text. Squarespace renders those forms in a separate container without the block's settings, so 3.5.0 fell back to an empty form ID, internal element IDs as field keys and "Submitting" as `form_cta`. Contact data was not affected. Found in a live check on a Squarespace demo site.
+- GTM template (beta) in `template/`, and public tests with CI (`npm test`).
+
 ## 3.5.0 (2026-12-12)
 
 Privacy and data-minimisation update (the v3.4.0 changes, shipped here for the first time) plus form abandonment tracking. Every change is config-controlled: `payload: 'full'` + `failedPayload: 'full'` + `piiMode: 'plain'` + `trackAbandon: false` reproduce the 3.3.0 payload apart from the fixes marked *.
