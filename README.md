@@ -274,7 +274,7 @@ MIT. See `LICENSE`.
 
 ## GTM template (beta)
 
-`template/template.tpl` is a GTM Custom Template version of this listener. Settings are form fields (contact data mode, abandonment, strict success, raw-field allowlist), and the listener itself loads from jsDelivr, pinned to the release commit, so the container holds no inline code. Its permissions are limited to setting `window.EC_FORM_CONFIG`, loading `https://cdn.jsdelivr.net/gh/Iyke76/squarespace-gtm-form-tracker@*`, and console logs in debug mode.
+`template/template.tpl` is a GTM Custom Template version of this listener. The Community Template Gallery copy (Apache 2.0, with `metadata.yaml`) is in [Iyke76/Iyke76-squarespace-gtm-form-listener-template](https://github.com/Iyke76/Iyke76-squarespace-gtm-form-listener-template); `template/` here is the tested source, copied there on each release. Settings are form fields (contact data mode, abandonment, strict success, raw-field allowlist), and the listener itself loads from jsDelivr, pinned to the release commit, so the container holds no inline code. Its permissions are limited to setting `window.EC_FORM_CONFIG`, loading `https://cdn.jsdelivr.net/gh/Iyke76/squarespace-gtm-form-tracker@*`, and console logs in debug mode.
 
 Install: GTM, Templates, Tag Templates, New, menu, Import, choose `template.tpl`, Save. Then add a tag from it and fire it on **Initialization - All Pages**.
 
